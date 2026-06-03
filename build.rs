@@ -53,15 +53,29 @@ fn main() {
         let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
 
         if should_generate_notice {
-            let output_about = Command::new(&cargo)
-                .args(["about", "generate", "about.hbs"])
+            let about_available = Command::new(&cargo)
+                .args(["about", "--version"])
                 .output()
-                .expect("failed to execute cargo about. Is cargo-about installed?");
+                .map(|o| o.status.success())
+                .unwrap_or(false);
 
-            if output_about.status.success() {
-                std::fs::write(notice_path, output_about.stdout).expect("failed to write NOTICE.txt");
+            if !about_available {
+                if notice_path.exists() {
+                    println!("cargo:warning=cargo-about not found; skipping NOTICE.txt regeneration (using committed copy). Install with: cargo install cargo-about --features cli");
+                } else {
+                    panic!("cargo-about is required to generate NOTICE.txt but was not found.\nInstall with: cargo install cargo-about --features cli");
+                }
             } else {
-                panic!("cargo about failed: {}", String::from_utf8_lossy(&output_about.stderr));
+                let output_about = Command::new(&cargo)
+                    .args(["about", "generate", "about.hbs"])
+                    .output()
+                    .expect("failed to execute cargo about");
+
+                if output_about.status.success() {
+                    std::fs::write(notice_path, output_about.stdout).expect("failed to write NOTICE.txt");
+                } else {
+                    panic!("cargo about failed: {}", String::from_utf8_lossy(&output_about.stderr));
+                }
             }
         }
 

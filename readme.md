@@ -59,6 +59,12 @@ First install the Rust toolchain from [rust-lang.org/tools/install]()
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
+Then install the required build tool `cargo-about` (used to generate `NOTICE.txt`):
+
+```sh
+cargo install cargo-about --features cli
+```
+
 ### Local `git clone` installation
 
 1. Clone this GitHub repository using [GitHub Desktop](https://github.com/apps/desktop) or the command line
